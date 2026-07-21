@@ -1,0 +1,23 @@
+# Caddy reverse proxy — terminates TLS in front of the FastAPI app.
+#
+# No domain is available, so Caddy cannot obtain a publicly-trusted
+# certificate (Let's Encrypt does not issue certs for raw IP addresses).
+# `local_certs` tells Caddy to sign with its own internal CA instead.
+# Traffic is fully encrypted, but browsers will warn "not trusted" until
+# Caddy's root CA is installed (see README). When you get a domain,
+# delete the `local_certs` line and swap the address below for the
+# hostname — Caddy will then fetch a trusted Let's Encrypt cert automatically.
+{
+	local_certs
+	# Clients connecting to a raw IP don't send SNI (it's only for
+	# hostnames), so Caddy has no name to match a cert against and would
+	# abort the handshake. default_sni tells Caddy which cert to serve
+	# when no SNI is present. Remove this once a real domain is in use.
+	default_sni 18.142.136.63
+}
+
+# Serve over HTTPS on the EC2 IP. Caddy also listens on :80 and
+# auto-redirects plain HTTP to HTTPS.
+https://18.142.136.63 {
+	reverse_proxy app:8000
+}

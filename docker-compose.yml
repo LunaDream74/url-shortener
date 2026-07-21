@@ -1,12 +1,25 @@
 services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
   app:
     build: .
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     environment:
       - DATABASE_URL=postgresql://shortener:shortener@db:5432/shortener
       - REDIS_URL=redis://cache:6379/0
-      - BASE_URL=http://localhost:8000
+      - BASE_URL=https://18.142.136.63
     depends_on:
       db:
         condition: service_healthy
@@ -36,3 +49,5 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  caddy_data:
+  caddy_config:

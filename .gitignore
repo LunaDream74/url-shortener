@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 .env
 *.db
+
+# Secrets / local tooling — never commit
+*.pem
+url-key/
+.claude/
