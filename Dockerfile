@@ -24,4 +24,7 @@ USER appuser
 
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# --proxy-headers makes uvicorn honor X-Forwarded-Proto/-For set by Caddy,
+# so the app sees requests as HTTPS. --forwarded-allow-ips="*" trusts the
+# proxy (safe here because only Caddy can reach the app on the internal network).
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]

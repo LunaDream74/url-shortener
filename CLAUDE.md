@@ -52,7 +52,8 @@ tests/
 ## Docker / Deployment
 
 - **Dockerfile:** Multi-stage build (builder + runtime), non-root `appuser` for security.
-- **docker-compose.yml:** Three services — `db` (postgres:16-alpine), `cache` (redis:7-alpine), `app` (FastAPI). App waits for `db` healthcheck and `cache` start.
+- **docker-compose.yml:** Four services — `caddy` (caddy:2-alpine, TLS termination on 80/443), `app` (FastAPI, internal `expose` only), `db` (postgres:16-alpine), `cache` (redis:7-alpine). App waits for `db` healthcheck and `cache` start; `caddy` waits for `app`.
+- **HTTPS / Caddy:** `Caddyfile` configures Caddy as a reverse proxy terminating TLS in front of the app. No domain is available, so `local_certs` makes Caddy sign with its internal CA (Let's Encrypt won't issue for a raw IP). Uvicorn runs with `--proxy-headers --forwarded-allow-ips=*` so it trusts Caddy's `X-Forwarded-Proto`. To move to a trusted cert: add a domain, drop `local_certs`, swap the site address, and open ports 80/443 in the EC2 security group.
 - **CI/CD:** GitHub Actions (`.github/workflows/deploy.yml`) — `test` job runs pytest with a live Redis service, then `build-and-push` job (main branch only) pushes image to AWS ECR with commit SHA + `latest` tags.
 - **Required GitHub secrets:** `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `ECR_REPOSITORY`.
 
@@ -62,7 +63,7 @@ tests/
 |----------|---------|-------------|
 | `DATABASE_URL` | `postgresql://shortener:shortener@localhost:5432/shortener` | SQLAlchemy DB connection string |
 | `REDIS_URL` | `redis://localhost:6379/0` | Redis connection URL |
-| `BASE_URL` | `http://localhost:8000` | Used to build `short_url` in responses |
+| `BASE_URL` | `http://localhost:8000` | Used to build `short_url` in responses (set to `https://18.142.136.63` in Compose) |
 
 ## Key Dependencies
 
